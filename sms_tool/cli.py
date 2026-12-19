@@ -5,7 +5,14 @@ import sys
 import time
 from typing import Any
 
-from .config import CFG, ConfigError, default_config_dir, initialize_config_shards, initialize_runtime_config
+from .config import (
+    CFG,
+    ConfigError,
+    current_runtime_config,
+    default_config_dir,
+    initialize_config_shards,
+    initialize_runtime_config,
+)
 from .desktop.ipc import emit_result
 from .kernel.paths import output_dir, runtime_file
 from .kernel.sanitizer import sanitize_text
@@ -409,7 +416,10 @@ def main():
         emails = unique_emails(emails)
         if not emails:
             raise SystemExit("--delete-account requires --email or --email-file")
-        lifecycle = AccountLifecycle(CFG)
+        # CFG is a source-less LegacyConfigView: its relative mailbox files would
+        # resolve against the CWD instead of the config dir. Use the active
+        # RuntimeConfig so the delete reaches the real mailbox pool.
+        lifecycle = AccountLifecycle(current_runtime_config())
         results = lifecycle.delete_many(
             (AccountDeleteRequest(email) for email in emails),
             workers=max(1, int(args.workers or 1)),

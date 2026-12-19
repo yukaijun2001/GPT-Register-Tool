@@ -61,7 +61,18 @@ def _load_marker_data(raw_json: object, json_path: str) -> dict:
         try:
             file_data = json.loads(Path(json_path).read_text(encoding="utf-8"))
             if isinstance(file_data, dict):
-                data = {**file_data, **data}
+                merged = {**file_data, **data}
+                # raw_json is a safe_snapshot: its mailbox block lacks the
+                # credential keys the session file still holds. A plain top-level
+                # merge replaces that block wholesale, so merge the two mailbox
+                # dicts field-wise instead of dropping password/refresh_token.
+                file_mailbox = file_data.get("mailbox")
+                marker_mailbox = data.get("mailbox")
+                if isinstance(file_mailbox, dict) and isinstance(marker_mailbox, dict):
+                    mailbox = dict(file_mailbox)
+                    mailbox.update(marker_mailbox)
+                    merged["mailbox"] = mailbox
+                data = merged
         except (OSError, ValueError, TypeError):
             pass
     return data

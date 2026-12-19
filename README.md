@@ -165,6 +165,17 @@ powershell -ExecutionPolicy Bypass -File .\SmsWorkbench\build_dotnet.ps1
 
 桌面程序只能通过 `SmsWorkbench/build_dotnet.ps1` 编译。不要直接运行 `dotnet build`，因为它只产生中间文件，不会更新标准工作区 `dist/net10`。
 
+### 方式四：一键启动脚本
+
+新机器克隆后，在仓库根目录执行 `start.bat`：
+
+```bat
+git clone https://github.com/2951461586/GPT-Register-Tool.git
+cd GPT-Register-Tool
+start.bat
+```
+
+`start.bat` 调用 `scripts/bootstrap_start.ps1`，依次补齐 `runtime\python`（CPython 3.12.15，按 `scripts/runtime_manifest.json` 下载并校验）、`.dotnet`（.NET 10 SDK）、调用 `SmsWorkbench\build_dotnet.ps1` 生成 `dist\net10\SmsWorkbench.exe`、执行 `python -m sms_tool --init-config`，然后启动桌面端。重复执行会跳过已完成步骤；`start.bat -Rebuild` 强制重编，`start.bat -Force` 重装 Python，`start.bat -NoLaunch` 只部署不启动。
 ### 配置与凭证位置
 
 配置分片（`proxy.json` / `runtime.json` / `payment.json`）和默认邮箱池 `mailbox_tokens.txt` 存放在**仓库之外**的用户目录：
